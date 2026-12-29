@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Know the Elements</title>
+<meta name="description" content="Learn all 118 elements by recalling them: their place, symbol, Hebrew name, character and purpose.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23181d22'/%3E%3Cpath d='M5 6h5v5H5zM5 12h5v5H5zM5 18h5v5H5zM22 12h5v5h-5zM22 18h5v5h-5zM11 18h5v5h-5z' fill='%236d7a86'/%3E%3Cpath d='M16.5 18h5v5h-5z' fill='%23ffb31a'/%3E%3C/svg%3E">
+<link rel="preload" href="vendor/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+  try { const t = JSON.parse(localStorage.getItem('know-the-elements:v1'))?.settings?.theme; if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body data-view="loading">
+<div id="loading" role="status"><p>Setting the table…</p></div>
+
+<div id="panel">
+
+<!-- HOME -->
+<main id="home">
+  <h1>Know the Elements</h1>
+
+  <section aria-labelledby="h-mode">
+    <h2 id="h-mode">What to recall</h2>
+    <div class="modes" id="mode" role="radiogroup" aria-labelledby="h-mode"></div>
+  </section>
+
+  <section aria-labelledby="h-session">
+    <h2 id="h-session">How to practise</h2>
+    <div class="seg" id="session" role="radiogroup" aria-labelledby="h-session">
+      <button role="radio" data-v="learn">Learn</button><button role="radio" data-v="test">Full run</button><button role="radio" data-v="weak">Weak spots</button>
+    </div>
+    <p class="help" id="session-help"></p>
+  </section>
+
+  <section id="pool" aria-labelledby="h-pool">
+    <h2 id="h-pool">Elements</h2>
+    <label class="row">Range <select id="upto"></select></label>
+    <div class="chips" id="families" role="group" aria-label="Families"></div>
+  </section>
+
+  <section aria-labelledby="h-more">
+    <h2 id="h-more">Other ways in</h2>
+    <div class="duo">
+      <button class="btn quiet" id="explore">Explore the table</button>
+      <button class="btn quiet" id="fill-start">Fill the table</button>
+    </div>
+    <p class="help short">Explore shows the patterns. Fill asks for every name from memory, against the clock.</p>
+  </section>
+
+  <details id="options">
+    <summary>Options</summary>
+    <div class="opts" id="opts"></div>
+    <div class="data-row">
+      <button class="btn quiet" id="export">Back up progress</button>
+      <button class="btn quiet" id="import">Restore</button>
+      <button class="btn quiet" id="reset">Reset progress</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+  </details>
+
+  <footer class="foot">
+    <div class="meter" id="meter"></div>
+    <button class="btn primary wide" id="start">Start</button>
+  </footer>
+</main>
+
+<!-- PLAY -->
+<div id="play">
+  <div class="bar">
+    <button class="btn quiet" id="quit">End</button>
+    <div class="progress"><i id="prog"></i></div>
+    <span id="count"></span><span id="score"></span><span id="clock"></span>
+  </div>
+  <div id="ask">
+    <p id="kicker"></p>
+    <div id="question"></div>
+  </div>
+  <div id="verdict" aria-live="polite"></div>
+  <form id="form" autocomplete="off">
+    <input id="answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="nudge">
+    <button class="btn primary" id="submit">Check</button>
+  </form>
+  <p id="nudge" role="status"></p>
+  <p id="hint" hidden></p>
+  <div class="tools" id="tools">
+    <button class="btn quiet" id="btn-hint" type="button">Hint <kbd>/</kbd></button>
+    <button class="btn quiet" id="btn-give" type="button">I don’t know <kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div id="reveal"></div>
+</div>
+
+<!-- FILL -->
+<div id="fill">
+  <div class="bar">
+    <button class="btn quiet" id="f-quit">End</button>
+    <div class="progress"><i id="f-prog"></i></div>
+    <span id="f-count"></span><span id="f-clock"></span>
+  </div>
+  <h2>Name every element</h2>
+  <p class="muted">Any order, English or Hebrew. Each name lands in its place as soon as it is complete. Press Enter if your spelling is a little off.</p>
+  <form id="f-form" autocomplete="off">
+    <input id="f-answer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type an element" placeholder="Type an element">
+  </form>
+  <p id="f-note" role="status"></p>
+  <div id="f-left"></div>
+  <button class="btn quiet" id="f-give">Show what is missing</button>
+</div>
+
+<!-- RESULTS -->
+<main id="results">
+  <h2 id="r-title"></h2>
+  <p id="r-sub" class="muted"></p>
+  <div class="tally" id="r-tally"></div>
+  <div id="r-misses"></div>
+  <footer class="foot duo">
+    <button class="btn quiet" id="r-home">Home</button>
+    <button class="btn quiet" id="r-again">Go again</button>
+    <button class="btn primary" id="r-drill">Drill the misses</button>
+  </footer>
+</main>
+
+<!-- EXPLORE -->
+<div id="exploring">
+  <div class="bar">
+    <button class="btn quiet" id="x-home">Back</button>
+    <input id="x-search" type="search" placeholder="Find an element" list="x-list" aria-label="Find an element by name, Hebrew name, symbol or number">
+    <datalist id="x-list"></datalist>
+  </div>
+  <label class="row">Colour by <select id="lens"></select></label>
+  <p id="lens-text" class="muted"></p>
+  <div id="legend"></div>
+  <div id="card"></div>
+</div>
+
+</div>
+
+<div id="table"></div>
+
+<noscript><p style="padding:2rem">This game needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
